@@ -1,0 +1,113 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: #F8F6F3;
+  color: #1E3A5F;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8F6F3;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #9DB5A0;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #7A9A7E;
+}
+
+/* Selection color */
+::selection {
+  background-color: #9DB5A0;
+  color: #1E3A5F;
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-8 py-4 bg-zen-teal text-white font-semibold rounded-full 
+           hover:bg-zen-teal-dark transition-all duration-300 
+           shadow-lg hover:shadow-xl hover:-translate-y-0.5;
+  }
+  
+  .btn-secondary {
+    @apply px-8 py-4 bg-white text-zen-navy font-semibold rounded-full 
+           border-2 border-zen-navy hover:bg-zen-navy hover:text-white 
+           transition-all duration-300;
+  }
+  
+  .card {
+    @apply bg-white rounded-2xl shadow-lg p-8 transition-all duration-300 
+           hover:shadow-xl;
+  }
+  
+  .input-field {
+    @apply w-full px-4 py-3 rounded-xl border-2 border-zen-sand 
+           focus:border-zen-teal focus:outline-none transition-colors;
+  }
+  
+  .section-title {
+    @apply text-4xl md:text-5xl font-display font-semibold text-zen-navy mb-4;
+  }
+  
+  .section-subtitle {
+    @apply text-lg text-zen-navy/70 max-w-2xl mx-auto;
+  }
+}
+
+/* Gradient backgrounds */
+.gradient-sage {
+  background: linear-gradient(135deg, #9DB5A0 0%, #C5D5C7 100%);
+}
+
+.gradient-teal {
+  background: linear-gradient(135deg, #4A9B9B 0%, #6BBABA 100%);
+}
+
+.gradient-navy {
+  background: linear-gradient(135deg, #1E3A5F 0%, #2E5A8F 100%);
+}
+
+/* Wave decoration */
+.wave-decoration {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  overflow: hidden;
+  line-height: 0;
+}
+
+.wave-decoration svg {
+  position: relative;
+  display: block;
+  width: calc(100% + 1.3px);
+  height: 100px;
+}
+
+
