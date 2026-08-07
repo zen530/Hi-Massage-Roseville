@@ -109,7 +109,7 @@ function SignaturePad({ onChange }) {
     ctx.lineWidth = 2.5
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    ctx.strokeStyle = '#1E3A5F'
+    ctx.strokeStyle = '#003D75'
   }, [])
 
   const getPos = (e) => {
@@ -300,7 +300,7 @@ function Intake() {
                   <label className="block text-sm font-medium text-zen-navy mb-2">Phone * </label>
                   <input type="tel" value={info.phone}
                     onChange={(e) => setInfo({ ...info, phone: e.target.value })}
-                    className="input-field w-full text-lg py-4" placeholder="(530) 555-0123" />
+                    className="input-field w-full text-lg py-4" placeholder="(916) 879-3032" />
                   <p className="text-xs text-zen-navy/40 mt-1">We use this to match your records on future visits</p>
                 </div>
                 <div>
@@ -320,7 +320,7 @@ function Intake() {
                             info.therapist_id === t.id ? 'border-zen-teal bg-zen-teal/10' : 'border-zen-sand bg-white'
                           }`}>
                           <div className="w-10 h-10 rounded-full mx-auto mb-1 flex items-center justify-center text-white font-semibold"
-                            style={{ backgroundColor: t.color || '#4A9B9B' }}>
+                            style={{ backgroundColor: t.color || '#00539C' }}>
                             {t.name?.[0]}
                           </div>
                           <p className="text-sm font-medium text-zen-navy">{t.name}</p>

@@ -251,7 +251,7 @@ def check_availability(request):
     slots = get_available_slots(date, service_id, therapist_id=therapist_id)
 
     # Per-therapist slot groups so the booking flow can offer
-    # "James 10:00 / Tina 11:00" style selection. Empty list in
+    # "Tina 10:00 / Yumi 11:00" style selection. Empty list in
     # legacy mode (no therapists configured); old clients ignore it.
     therapists_payload = []
     for t in get_active_therapists():
@@ -455,6 +455,12 @@ class BookingViewSet(viewsets.ModelViewSet):
         from apps.sms.services import send_booking_cancellation_sms
         send_booking_cancellation_sms(booking)
         return Response(BookingSerializer(booking).data)
+
+    def destroy(self, request, *args, **kwargs):
+        """Permanently delete a booking record."""
+        if not can_manage_bookings(request.user):
+            return Response({'error': 'Admin access required'}, status=status.HTTP_403_FORBIDDEN)
+        return super().destroy(request, *args, **kwargs)
     
     @action(detail=True, methods=['post'])
     def complete(self, request, pk=None):

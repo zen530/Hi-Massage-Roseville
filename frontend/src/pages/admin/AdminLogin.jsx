@@ -11,7 +11,7 @@ function AdminLogin() {
   const [loading, setLoading] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [credentials, setCredentials] = useState({
-    email: '',
+    identifier: '',
     password: '',
   })
   
@@ -20,7 +20,7 @@ function AdminLogin() {
     setLoading(true)
     
     try {
-      const response = await api.adminLogin(credentials.email, credentials.password)
+      const response = await api.adminLogin(credentials.identifier.trim(), credentials.password)
       login(response.data.token, response.data.user)
       toast.success('Welcome back!')
       navigate(staffHomePath(response.data.user))
@@ -47,23 +47,25 @@ function AdminLogin() {
               </svg>
             </div>
           </Link>
-          <h1 className="text-3xl font-display font-bold text-white mb-2">Admin Login</h1>
-          <p className="text-white/60">Sign in to manage appointments</p>
+          <h1 className="text-3xl font-display font-bold text-white mb-2">Staff Login</h1>
+          <p className="text-white/60">Sign in with your email or phone number</p>
         </div>
         
         <div className="bg-white rounded-2xl shadow-xl p-8">
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-zen-navy mb-2">
-                Email
+                Email or Phone
               </label>
               <input
-                type="email"
+                type="text"
                 required
-                value={credentials.email}
-                onChange={(e) => setCredentials({...credentials, email: e.target.value})}
+                autoComplete="username"
+                inputMode="text"
+                value={credentials.identifier}
+                onChange={(e) => setCredentials({...credentials, identifier: e.target.value})}
                 className="input-field"
-                placeholder="admin@example.com"
+                placeholder="Email or phone number"
               />
             </div>
             

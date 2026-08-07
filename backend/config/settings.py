@@ -15,7 +15,7 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-hi-massage-dev-key-change-
 
 DEBUG = os.getenv('DEBUG', 'True').lower() == 'true'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,himassageroseville.com,www.himassageroseville.com').split(',')
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1,himassagespa.com,www.himassagespa.com,himassageroseville.com,www.himassageroseville.com').split(',')
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -214,29 +214,45 @@ REST_FRAMEWORK = {
 # Frontend branding lives in frontend/src/config/store.js.
 # ---------------------------------------------------------------------------
 _default_open = os.getenv('STORE_OPEN_TIME', '10:00')
-_default_close = os.getenv('STORE_CLOSE_TIME', '20:00')
+_default_close = os.getenv('STORE_CLOSE_TIME', '21:00')
 
 BUSINESS_CONFIG = {
     'name': os.getenv('STORE_NAME', 'Hi Massage'),
     'tagline': os.getenv('STORE_TAGLINE', 'Swedish & Deep Tissue Massage in Roseville'),
     'city': os.getenv('STORE_CITY', 'Roseville'),
-    'address': os.getenv('STORE_ADDRESS', '1611 Lead Hill Blvd, Ste 100, Roseville, CA 95661'),
+    'address': os.getenv('STORE_ADDRESS', '1611 Lead Hill Blvd #100, Roseville, CA 95661'),
     'address_note': os.getenv('STORE_ADDRESS_NOTE', ''),
-    'phone': os.getenv('STORE_PHONE', '(279) 944-7365'),
-    'email': os.getenv('STORE_EMAIL', 'info@himassageroseville.com'),
-    'site_url': os.getenv('STORE_SITE_URL', 'https://himassageroseville.com'),
-    'booking_url': os.getenv('STORE_BOOKING_URL', 'https://himassageroseville.com/booking'),
+    'phone': os.getenv('STORE_PHONE', '(916) 879-3032'),
+    'email': os.getenv('STORE_EMAIL', 'himassageroseville@gmail.com'),
+    'site_url': os.getenv('STORE_SITE_URL', 'https://himassagespa.com'),
+    'booking_url': os.getenv('STORE_BOOKING_URL', 'https://himassagespa.com/booking'),
     'opening_hours': {
         day: {'open': _default_open, 'close': _default_close}
         for day in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
     },
     'services': [
-        {'name': '60 Minute Session', 'duration': 60, 'price': 70},
-        {'name': '90 Minute Session', 'duration': 90, 'price': 100},
+        {'category': 'Swedish Massage', 'name': 'Swedish Massage', 'duration': 30, 'price': 50},
+        {'category': 'Swedish Massage', 'name': 'Swedish Massage', 'duration': 60, 'price': 70},
+        {'category': 'Swedish Massage', 'name': 'Swedish Massage', 'duration': 90, 'price': 110},
+        {'category': 'Deep Tissue', 'name': 'Deep Tissue', 'duration': 30, 'price': 50},
+        {'category': 'Deep Tissue', 'name': 'Deep Tissue', 'duration': 60, 'price': 80},
+        {'category': 'Deep Tissue', 'name': 'Deep Tissue', 'duration': 90, 'price': 120},
+        {'category': 'Prenatal Massage', 'name': 'Prenatal Massage', 'duration': 60, 'price': 90},
+        {'category': 'Prenatal Massage', 'name': 'Prenatal Massage', 'duration': 90, 'price': 130},
+        {'category': 'Detox & Destress', 'name': 'Full Body Detox & Destress', 'duration': 90, 'price': 120},
+        {'category': 'Couple Massage', 'name': 'Couple Massage', 'duration': 60, 'price': 130},
+        {'category': 'Couple Massage', 'name': 'Couple Massage', 'duration': 90, 'price': 190},
+        {'category': 'Add On', 'name': 'Hot Stone', 'duration': 15, 'price': 15},
+        {'category': 'Add On', 'name': 'CBD Oil', 'duration': 15, 'price': 15},
+        {'category': 'Add On', 'name': 'Essential Oil', 'duration': 15, 'price': 15},
+        {'category': 'Skin Care', 'name': 'Signature HydraFacial', 'duration': 60, 'price': 80},
+        {'category': 'Skin Care', 'name': 'Chemical Peel with Extraction Cleaning Facial', 'duration': 60, 'price': 80},
+        {'category': 'Skin Care', 'name': 'Deluxe HydraFacial with LED Treatment', 'duration': 75, 'price': 100},
+        {'category': 'Skin Care', 'name': 'Anti-Aging Facial with LED Treatment', 'duration': 75, 'price': 100},
     ],
     'google_maps_embed': os.getenv(
         'STORE_MAPS_EMBED',
-        'https://www.google.com/maps?q=1611+Lead+Hill+Blvd+Ste+100,+Roseville,+CA+95661&output=embed'
+        'https://www.google.com/maps?q=1611+Lead+Hill+Blvd+%23100,+Roseville,+CA+95661&output=embed'
     ),
 }
 
@@ -245,6 +261,6 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True').lower() == 'true'
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'info@himassageroseville.com')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'himassageroseville@gmail.com')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'Hi Massage <info@himassageroseville.com>')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'Hi Massage <himassageroseville@gmail.com>')

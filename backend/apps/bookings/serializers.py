@@ -1,6 +1,6 @@
 """Serializers for booking management."""
 from rest_framework import serializers
-from .models import Service, Booking, BlockedTimeSlot, SessionPreference, Therapist, TherapistUnavailability
+from .models import Service, Booking, BlockedTimeSlot, SessionPreference, Therapist, TherapistUnavailability, WEEKDAY_KEYS
 from apps.users.serializers import UserSerializer
 
 
@@ -9,7 +9,7 @@ class ServiceSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Service
-        fields = ['id', 'name', 'description', 'duration', 'price', 'is_active']
+        fields = ['id', 'name', 'category', 'description', 'duration', 'price', 'sort_order', 'is_active']
 
 
 class TherapistSerializer(serializers.ModelSerializer):
@@ -29,10 +29,31 @@ class AdminTherapistSerializer(serializers.ModelSerializer):
         model = Therapist
         fields = [
             'id', 'name', 'title', 'bio', 'email', 'phone', 'photo_url',
-            'color', 'is_active', 'display_order', 'created_at', 'updated_at',
-            'unavailabilities',
+            'color', 'is_active', 'display_order', 'weekly_schedule',
+            'created_at', 'updated_at', 'unavailabilities',
         ]
         read_only_fields = ['id', 'created_at', 'updated_at', 'unavailabilities']
+
+    def validate_weekly_schedule(self, value):
+        if not value:
+            return value
+        if not isinstance(value, dict):
+            raise serializers.ValidationError('weekly_schedule must be an object')
+        for day in WEEKDAY_KEYS:
+            if day not in value:
+                continue
+            day_cfg = value[day]
+            if not isinstance(day_cfg, dict):
+                raise serializers.ValidationError(f'{day} must be an object')
+            if day_cfg.get('enabled'):
+                for field in ('start', 'end'):
+                    if field not in day_cfg:
+                        raise serializers.ValidationError(f'{day}.{field} is required when enabled')
+                start = day_cfg['start']
+                end = day_cfg['end']
+                if start >= end:
+                    raise serializers.ValidationError(f'{day}: start must be before end')
+        return value
 
     def get_unavailabilities(self, obj):
         rules = obj.unavailabilities.filter(is_active=True).order_by('-start_date')
@@ -207,7 +228,7 @@ class BlockedTimeSlotSerializer(serializers.ModelSerializer):
             if 'start_time' not in validated_data:
                 validated_data['start_time'] = '10:00'
             if 'end_time' not in validated_data:
-                validated_data['end_time'] = '20:00'
+                validated_data['end_time'] = '21:00'
         
         if is_date_range and end_date:
             # Create blocked slots for each day in the range
@@ -218,7 +239,7 @@ class BlockedTimeSlotSerializer(serializers.ModelSerializer):
                 slot = BlockedTimeSlot.objects.create(
                     date=current_date,
                     start_time=validated_data.get('start_time', '10:00'),
-                    end_time=validated_data.get('end_time', '20:00'),
+                    end_time=validated_data.get('end_time', '21:00'),
                     reason=validated_data.get('reason', ''),
                     is_full_day=True,
                     therapist=validated_data.get('therapist'),
@@ -232,7 +253,7 @@ class BlockedTimeSlotSerializer(serializers.ModelSerializer):
             if 'start_time' not in validated_data:
                 validated_data['start_time'] = '10:00'
             if 'end_time' not in validated_data:
-                validated_data['end_time'] = '20:00'
+                validated_data['end_time'] = '21:00'
             return BlockedTimeSlot.objects.create(**validated_data)
 
 

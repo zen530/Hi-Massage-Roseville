@@ -6,6 +6,7 @@ from django.utils import timezone
 from .models import Booking, BlockedTimeSlot, Service, Therapist
 from .therapist_availability import (
     get_public_bookable_therapists,
+    get_therapist_working_hours,
     resolve_public_therapist,
     slot_blocked_by_unavailability,
 )
@@ -42,9 +43,10 @@ def resolve_therapist(therapist_id):
     return resolve_public_therapist(therapist_id)
 
 
-def generate_time_slots(date, service_duration, slot_interval=30):
+def generate_time_slots(date, service_duration, slot_interval=30, hours=None):
     """Generate available time slots for a date."""
-    hours = get_business_hours(date)
+    if hours is None:
+        hours = get_business_hours(date)
     if not hours:
         return []  # Closed
 
@@ -232,7 +234,13 @@ def get_available_slots(date, service_id, therapist_id=None):
     except Therapist.DoesNotExist:
         return []
 
-    all_slots = generate_time_slots(date, service.duration)
+    slot_hours = None
+    if therapist is not None:
+        slot_hours = get_therapist_working_hours(therapist, date)
+        if not slot_hours:
+            return []
+
+    all_slots = generate_time_slots(date, service.duration, hours=slot_hours)
     available = []
 
     # Get current time in PST for comparison

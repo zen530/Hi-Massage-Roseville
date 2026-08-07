@@ -7,7 +7,7 @@ function Contact() {
     <div className="pt-20 min-h-screen bg-zen-cream">
       {/* Hero */}
       <section className="py-16 gradient-navy relative overflow-hidden">
-        <div className="absolute inset-0 bg-[url('/images/zen-pattern.svg')] opacity-5" />
+        <div className="absolute inset-0 gradient-sage opacity-20" />
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -99,7 +99,7 @@ function Contact() {
                 {['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].map((day) => (
                   <div key={day} className="flex justify-between items-center py-1.5 border-b border-gray-100 last:border-0">
                     <span className="text-zen-navy font-medium">{day}</span>
-                    <span className="text-zen-teal font-medium">10:00 AM - 8:00 PM</span>
+                    <span className="text-zen-teal font-medium">10:00 AM - 9:00 PM</span>
                   </div>
                 ))}
               </div>
@@ -136,7 +136,7 @@ function Contact() {
               <div className="flex flex-wrap gap-3">
                 <a
                   href="/booking"
-                  className="px-6 py-3 bg-white text-zen-teal font-semibold rounded-full hover:bg-zen-cream transition-colors"
+                  className="px-6 py-3 bg-white text-zen-teal-dark font-semibold rounded-full hover:bg-zen-cream transition-colors"
                 >
                   Book Online
                 </a>
@@ -171,15 +171,15 @@ function Contact() {
       </section>
 
       {/* Promo Banner */}
-      <section className="py-12 bg-yellow-50 border-y border-yellow-200">
+      <section className="py-12 bg-zen-red/15 border-y border-zen-red/30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <motion.div
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
           >
-            <p className="text-lg text-yellow-800 leading-relaxed">
-              I have a few openings available this week. You can book a session on this site or text me at {STORE.phone}.
+            <p className="text-lg text-zen-navy leading-relaxed">
+              I have openings available this week at {STORE.name}. Book online or call {STORE.phone}.
             </p>
           </motion.div>
         </div>

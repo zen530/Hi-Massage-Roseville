@@ -442,7 +442,7 @@ function SmsTab({ customers, isAdmin, initialSelected = [] }) {
                 <div>
                   <label className="block text-sm font-medium text-zen-navy mb-1.5">Sender Phone (display)</label>
                   <input value={settings.sender_phone || ''} onChange={(e) => setSettings({ ...settings, sender_phone: e.target.value })}
-                    className="input-field w-full" placeholder="(530) 555-0100" />
+                    className="input-field w-full" placeholder="(916) 879-3032" />
                 </div>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">

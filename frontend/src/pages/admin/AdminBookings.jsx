@@ -2,17 +2,19 @@ import { useState, useEffect } from 'react'
 import { useNavigate, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { format } from 'date-fns'
-import { FaCheck, FaTimes, FaEye, FaPlus, FaDollarSign, FaChevronLeft, FaChevronRight } from 'react-icons/fa'
+import { FaCheck, FaTimes, FaEye, FaPlus, FaDollarSign, FaChevronLeft, FaChevronRight, FaTrash } from 'react-icons/fa'
 import toast from 'react-hot-toast'
 import { api } from '../../api/client'
 import { useAuthStore, rolePermissions } from '../../store/authStore'
-import { SERVICES } from '../../config/store'
+import { groupServicesByMenu } from '../../config/store'
 import StaffShell from '../../components/StaffShell'
 import PaymentMethodPicker from '../../components/PaymentMethodPicker'
+import { useT } from '../../i18n'
 
 function AdminBookings() {
   const navigate = useNavigate()
   const { user, isAuthenticated } = useAuthStore()
+  const { tr } = useT()
   const perms = rolePermissions(user)
   const [bookings, setBookings] = useState([])
   const [loading, setLoading] = useState(true)
@@ -27,8 +29,9 @@ function AdminBookings() {
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('cash')
   const [therapists, setTherapists] = useState([])
+  const [services, setServices] = useState([])
   const [newBooking, setNewBooking] = useState({
-    service_id: 1,
+    service_id: '',
     therapist_id: '',
     date: format(new Date(), 'yyyy-MM-dd'),
     start_time: '10:00',
@@ -47,6 +50,15 @@ function AdminBookings() {
     fetchBookings()
     api.getAdminTherapists()
       .then((r) => setTherapists(r.data.results || r.data))
+      .catch(() => {})
+    api.getServices()
+      .then((r) => {
+        const list = r.data || []
+        setServices(list)
+        if (list.length && !newBooking.service_id) {
+          setNewBooking((prev) => ({ ...prev, service_id: String(list[0].id) }))
+        }
+      })
       .catch(() => {})
   }, [isAuthenticated, navigate])
   
@@ -92,6 +104,18 @@ function AdminBookings() {
       toast.error('Failed to update booking')
     }
   }
+
+  const handleDelete = async (bookingId) => {
+    if (!window.confirm(tr('Delete this booking permanently?'))) return
+    try {
+      await api.deleteBooking(bookingId)
+      toast.success(tr('Booking deleted'))
+      fetchBookings()
+      setSelectedBooking(null)
+    } catch (error) {
+      toast.error(tr('Failed to delete booking'))
+    }
+  }
   
   const handleCompleteClick = (booking) => {
     setCompletingBooking(booking)
@@ -133,7 +157,11 @@ function AdminBookings() {
     }
     
     try {
-      const service = SERVICES.find(s => s.id === parseInt(newBooking.service_id))
+      const service = services.find((s) => s.id === parseInt(newBooking.service_id, 10))
+      if (!service) {
+        toast.error('Please select a service')
+        return
+      }
       const [hours, mins] = newBooking.start_time.split(':').map(Number)
       const startMins = hours * 60 + mins
       const endMins = startMins + service.duration
@@ -152,7 +180,7 @@ function AdminBookings() {
       toast.success('Booking created successfully!')
       setShowAddForm(false)
       setNewBooking({
-        service_id: 1,
+        service_id: services[0] ? String(services[0].id) : '',
         therapist_id: '',
         date: format(new Date(), 'yyyy-MM-dd'),
         start_time: '10:00',
@@ -180,15 +208,15 @@ function AdminBookings() {
         <div className="max-w-6xl">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-display font-bold text-zen-navy">Bookings</h1>
-              <p className="text-sm sm:text-base text-zen-navy/60">Manage all appointments</p>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold text-zen-navy">{tr('Bookings')}</h1>
+              <p className="text-sm sm:text-base text-zen-navy/60">{tr('Manage all appointments')}</p>
             </div>
             <button
               onClick={() => setShowAddForm(true)}
               className="btn-primary flex items-center gap-2"
             >
               <FaPlus />
-              Add Booking
+              {tr('Add Booking')}
             </button>
           </div>
           
@@ -204,7 +232,7 @@ function AdminBookings() {
                     : 'bg-white text-zen-navy hover:bg-zen-sand'
                 }`}
               >
-                {status.charAt(0).toUpperCase() + status.slice(1)}
+                {status === 'all' ? tr('All') : tr(status)}
               </button>
             ))}
           </div>
@@ -307,11 +335,27 @@ function AdminBookings() {
                                   <button
                                     onClick={() => handleStatusChange(booking.id, 'cancel')}
                                     className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 transition-colors"
-                                    title="Cancel"
+                                    title={tr('Cancel')}
                                   >
                                     <FaTimes />
                                   </button>
+                                  <button
+                                    onClick={() => handleDelete(booking.id)}
+                                    className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 transition-colors"
+                                    title={tr('Delete')}
+                                  >
+                                    <FaTrash />
+                                  </button>
                                 </>
+                              )}
+                              {booking.status === 'cancelled' && perms.manageBookings && (
+                                <button
+                                  onClick={() => handleDelete(booking.id)}
+                                  className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 transition-colors"
+                                  title={tr('Delete')}
+                                >
+                                  <FaTrash />
+                                </button>
                               )}
                             </div>
                           </td>
@@ -366,7 +410,7 @@ function AdminBookings() {
                 )}
               </>
             ) : (
-              <p className="text-center text-zen-navy/60 py-12">No bookings found</p>
+              <p className="text-center text-zen-navy/60 py-12">{tr('No bookings found')}</p>
             )}
           </div>
         </div>
@@ -543,11 +587,19 @@ function AdminBookings() {
                   onChange={(e) => setNewBooking({...newBooking, service_id: e.target.value})}
                   className="input-field"
                 >
-                  {SERVICES.map(service => (
-                    <option key={service.id} value={service.id}>
-                      {service.name} - ${service.price}
-                    </option>
-                  ))}
+                  {groupServicesByMenu(services).flatMap((section) =>
+                    section.groups.flatMap((group) =>
+                      group.items.map((service) => (
+                        <option key={service.id} value={service.id}>
+                          {section.title !== group.category ? `${group.category} · ` : ''}
+                          {service.name}
+                          {service.duration ? ` (${service.duration} min)` : ''}
+                          {' - $'}
+                          {Number(service.price).toFixed(Number(service.price) % 1 === 0 ? 0 : 2)}
+                        </option>
+                      ))
+                    )
+                  )}
                 </select>
               </div>
               
@@ -577,7 +629,7 @@ function AdminBookings() {
                     {['10:00', '10:30', '11:00', '11:30', '12:00', '12:30', 
                       '13:00', '13:30', '14:00', '14:30', '15:00', '15:30', 
                       '16:00', '16:30', '17:00', '17:30', '18:00', '18:30', 
-                      '19:00', '19:30'].map(time => (
+                      '19:00', '19:30', '20:00', '20:30'].map(time => (
                       <option key={time} value={time}>{time}</option>
                     ))}
                   </select>
@@ -643,7 +695,7 @@ function AdminBookings() {
                   value={newBooking.guest_phone}
                   onChange={(e) => setNewBooking({...newBooking, guest_phone: e.target.value})}
                   className="input-field"
-                  placeholder="(530) 555-1234"
+                  placeholder="(916) 879-3032"
                 />
               </div>
               

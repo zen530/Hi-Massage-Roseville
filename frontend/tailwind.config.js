@@ -7,24 +7,28 @@ export default {
   theme: {
     extend: {
       colors: {
-        // From the logo - sage green, teal, navy
+        // Hi Massage brand — #1387c0 · #faedd1 · #f4520d
         'zen': {
-          sage: '#9DB5A0',
-          'sage-light': '#C5D5C7',
-          'sage-dark': '#7A9A7E',
-          teal: '#4A9B9B',
-          'teal-light': '#6BBABA',
-          'teal-dark': '#3A7B7B',
-          navy: '#1E3A5F',
-          'navy-light': '#2E5A8F',
-          'navy-dark': '#0E2A4F',
-          cream: '#F8F6F3',
-          sand: '#E8E4DF',
+          teal: '#1387c0',
+          'teal-light': '#3ba0d4',
+          'teal-dark': '#0e6a96',
+          red: '#f4520d',
+          'red-light': '#ff6b35',
+          'red-dark': '#d9480b',
+          navy: '#0c4a6e',
+          'navy-light': '#1387c0',
+          'navy-dark': '#083549',
+          sage: '#faedd1',
+          'sage-light': '#fdf8ef',
+          'sage-dark': '#f5e4c0',
+          cream: '#faedd1',
+          sand: '#e5dcc8',
+          gold: '#f4520d',
         }
       },
       fontFamily: {
-        'display': ['Playfair Display', 'Georgia', 'serif'],
-        'body': ['DM Sans', 'system-ui', 'sans-serif'],
+        'display': ['Playfair Display', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Georgia', 'serif'],
+        'body': ['DM Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'system-ui', 'sans-serif'],
       },
       animation: {
         'float': 'float 6s ease-in-out infinite',
@@ -49,5 +53,3 @@ export default {
   },
   plugins: [],
 }
-
-

@@ -1,6 +1,5 @@
 // Employee-only internationalization (English / 中文).
-// Used ONLY on staff pages (admin, therapist, marketer). The public
-// booking site stays English-only by design.
+import { useEffect } from 'react'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
@@ -11,7 +10,7 @@ export const useLangStore = create(
       setLang: (lang) => set({ lang }),
       toggle: () => set((s) => ({ lang: s.lang === 'en' ? 'zh' : 'en' })),
     }),
-    { name: 'zen-massage-lang' }
+    { name: 'hi-massage-lang' }
   )
 )
 
@@ -68,6 +67,7 @@ const dict = {
   'bookings': '个预约',
   'Business hours': '营业时间',
   'confirmed': '已确认',
+  'Pending': '待确认',
   'pending': '待确认',
   'completed': '已完成',
   'cancelled': '已取消',
@@ -107,6 +107,19 @@ const dict = {
   'To': '至',
   'Reason': '原因',
   'Same as start if blank': '留空则与开始日期相同',
+
+  // Therapist weekly schedule
+  'Weekly Working Hours': '每周工作时间',
+  'Set which days and hours clients can book this therapist online.': '设置客户可在线预约该按摩师的工作日和时段。',
+  'Online booking': '在线预约',
+  'Off day': '休息日',
+  'Monday': '周一',
+  'Tuesday': '周二',
+  'Wednesday': '周三',
+  'Thursday': '周四',
+  'Friday': '周五',
+  'Saturday': '周六',
+  'Sunday': '周日',
 
   // Financials
   'Financial Reports': '财务报表',
@@ -222,6 +235,26 @@ const dict = {
   'My Clients': '我的客户',
   'Search clients by name': '按姓名搜索客户',
 
+  // Page titles (admin)
+  'Staff Login': '员工登录',
+  'Manage all appointments': '管理所有预约',
+  'Add Booking': '添加预约',
+  'No bookings found': '暂无预约',
+  'Delete this booking permanently?': '确定永久删除此预约记录？',
+  'Booking deleted': '预约已删除',
+  'Failed to delete booking': '删除预约失败',
+  'Welcome back': '欢迎回来',
+  "Today's Bookings": '今日预约',
+  'This Week': '本周',
+  'Upcoming': '即将到来',
+  'Recent Bookings': '最近预约',
+  'View All Bookings': '查看全部预约',
+  'View All': '查看全部',
+  'Customer CRM': '客户关系管理',
+  'Block time when the spa is unavailable': '屏蔽不可预约的时段',
+  'Add Blocked Slot': '添加屏蔽时段',
+  'No blocked slots': '暂无屏蔽时段',
+
   // Intake / SOAP option values (ids stored in records data)
   'Pain relief': '疼痛缓解',
   'Relaxation': '放松',
@@ -282,4 +315,15 @@ export function useT() {
   const setLang = useLangStore((s) => s.setLang)
   const toggle = useLangStore((s) => s.toggle)
   return { lang, setLang, toggle, tr: (key) => t(key, lang) }
+}
+
+/** Sync html lang/class so CJK fonts apply on all staff pages. */
+export function LangDocument() {
+  const lang = useLangStore((s) => s.lang)
+  useEffect(() => {
+    document.documentElement.classList.remove('lang-en', 'lang-zh')
+    document.documentElement.classList.add(`lang-${lang}`)
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+  }, [lang])
+  return null
 }

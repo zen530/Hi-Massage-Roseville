@@ -8,11 +8,40 @@ import { useAuthStore, rolePermissions } from '../../store/authStore'
 import StaffShell from '../../components/StaffShell'
 import { useT } from '../../i18n'
 
-const COLORS = ['#4A9B9B', '#7C6FA8', '#C97B5D', '#5D8AC9', '#6FA87C', '#C95D8A', '#A8956F']
+const COLORS = ['#1387c0', '#f4520d', '#7C6FA8', '#5D8AC9', '#6FA87C', '#C95D8A', '#A8956F']
+
+const WEEKDAYS = [
+  { key: 'monday', label: 'Monday' },
+  { key: 'tuesday', label: 'Tuesday' },
+  { key: 'wednesday', label: 'Wednesday' },
+  { key: 'thursday', label: 'Thursday' },
+  { key: 'friday', label: 'Friday' },
+  { key: 'saturday', label: 'Saturday' },
+  { key: 'sunday', label: 'Sunday' },
+]
+
+const defaultWeeklySchedule = () =>
+  Object.fromEntries(
+    WEEKDAYS.map(({ key }) => [key, { enabled: true, start: '10:00', end: '21:00' }])
+  )
+
+const formatScheduleSummary = (schedule) => {
+  if (!schedule) return ''
+  const working = WEEKDAYS.filter(({ key }) => schedule[key]?.enabled)
+  if (working.length === 0) return 'No working days'
+  const dayLabels = working.map(({ key }) => key.slice(0, 3).charAt(0).toUpperCase() + key.slice(1, 3))
+  const first = schedule[working[0].key]
+  const sameHours = working.every(({ key }) =>
+    schedule[key]?.start === first?.start && schedule[key]?.end === first?.end
+  )
+  const hours = sameHours && first ? `${first.start}–${first.end}` : 'varied hours'
+  return `${dayLabels.join(', ')} · ${hours}`
+}
 
 const emptyForm = {
   name: '', title: 'Massage Therapist', bio: '', email: '', phone: '',
   color: COLORS[0], display_order: 0, is_active: true,
+  weekly_schedule: defaultWeeklySchedule(),
 }
 
 function AdminTherapists() {
@@ -26,7 +55,7 @@ function AdminTherapists() {
   const [editing, setEditing] = useState(null) // null | 'new' | therapist object
   const [form, setForm] = useState(emptyForm)
   const [loginModal, setLoginModal] = useState(null) // therapist or {role:'marketer'}
-  const [loginForm, setLoginForm] = useState({ email: '', password: '' })
+  const [loginForm, setLoginForm] = useState({ email: '', phone: '', password: '' })
   const [editingFrontdesk, setEditingFrontdesk] = useState(null)
   const [frontdeskForm, setFrontdeskForm] = useState({
     first_name: '', last_name: '', email: '', password: '',
@@ -69,7 +98,18 @@ function AdminTherapists() {
       name: t.name, title: t.title || '', bio: t.bio || '', email: t.email || '',
       phone: t.phone || '', color: t.color || COLORS[0],
       display_order: t.display_order || 0, is_active: t.is_active,
-    } : { ...emptyForm, display_order: therapists.length })
+      weekly_schedule: { ...defaultWeeklySchedule(), ...(t.weekly_schedule || {}) },
+    } : { ...emptyForm, display_order: therapists.length, weekly_schedule: defaultWeeklySchedule() })
+  }
+
+  const updateDaySchedule = (dayKey, patch) => {
+    setForm((prev) => ({
+      ...prev,
+      weekly_schedule: {
+        ...prev.weekly_schedule,
+        [dayKey]: { ...prev.weekly_schedule[dayKey], ...patch },
+      },
+    }))
   }
 
   const handleSave = async (e) => {
@@ -168,6 +208,7 @@ function AdminTherapists() {
     try {
       await api.createStaff({
         email: loginForm.email,
+        phone: loginForm.phone,
         password: loginForm.password,
         role: loginModal.role || 'therapist',
         ...(loginModal.id ? { therapist_id: loginModal.id, first_name: loginModal.name } : {}),
@@ -281,7 +322,7 @@ function AdminTherapists() {
                     <div className="flex flex-col sm:flex-row sm:items-center gap-4">
                       <div
                         className="w-14 h-14 rounded-full flex items-center justify-center text-white text-xl font-bold flex-shrink-0"
-                        style={{ backgroundColor: t.color || '#4A9B9B' }}
+                        style={{ backgroundColor: t.color || '#00539C' }}
                       >
                         {t.photo_url
                           ? <img src={t.photo_url} alt={t.name} className="w-14 h-14 rounded-full object-cover" />
@@ -297,6 +338,9 @@ function AdminTherapists() {
                           </span>
                         </div>
                         <p className="text-sm text-zen-navy/60">{t.title}</p>
+                        <p className="text-xs text-zen-teal/80 mt-1">
+                          {tr('Online booking')}: {formatScheduleSummary(t.weekly_schedule)}
+                        </p>
                         {account ? (
                           <p className="text-xs text-zen-navy/50 mt-1">
                             {tr('Login Account')}: {account.email}
@@ -469,7 +513,7 @@ function AdminTherapists() {
                   <label className="block text-sm font-medium text-zen-navy mb-2">{tr('Name')} *</label>
                   <input type="text" required value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="input-field w-full" placeholder="James" />
+                    className="input-field w-full" placeholder="Tina" />
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-zen-navy mb-2">{tr('Title')}</label>
@@ -516,6 +560,51 @@ function AdminTherapists() {
                     className="input-field w-full" />
                 </div>
               </div>
+              <div className="border-t border-zen-sand pt-4">
+                <h3 className="text-sm font-semibold text-zen-navy mb-1">{tr('Weekly Working Hours')}</h3>
+                <p className="text-xs text-zen-navy/50 mb-4">
+                  {tr('Set which days and hours clients can book this therapist online.')}
+                </p>
+                <div className="space-y-2">
+                  {WEEKDAYS.map(({ key, label }) => {
+                    const day = form.weekly_schedule?.[key] || { enabled: false, start: '10:00', end: '21:00' }
+                    return (
+                      <div key={key} className="flex flex-wrap items-center gap-2 sm:gap-3 py-1.5">
+                        <label className="flex items-center gap-2 min-w-[120px] cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={!!day.enabled}
+                            onChange={(e) => updateDaySchedule(key, { enabled: e.target.checked })}
+                            className="rounded border-zen-sand text-zen-teal focus:ring-zen-teal"
+                          />
+                          <span className="text-sm text-zen-navy">{tr(label)}</span>
+                        </label>
+                        {day.enabled ? (
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="time"
+                              required
+                              value={day.start}
+                              onChange={(e) => updateDaySchedule(key, { start: e.target.value })}
+                              className="input-field !py-2 !px-3 text-sm w-[118px]"
+                            />
+                            <span className="text-zen-navy/40">–</span>
+                            <input
+                              type="time"
+                              required
+                              value={day.end}
+                              onChange={(e) => updateDaySchedule(key, { end: e.target.value })}
+                              className="input-field !py-2 !px-3 text-sm w-[118px]"
+                            />
+                          </div>
+                        ) : (
+                          <span className="text-xs text-zen-navy/40">{tr('Off day')}</span>
+                        )}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
               <div className="flex justify-end gap-3 pt-4 border-t border-zen-sand">
                 <button type="button" onClick={() => setEditing(null)} className="btn-secondary py-2 px-6">
                   {tr('Cancel')}
@@ -555,6 +644,13 @@ function AdminTherapists() {
                 <input type="email" required value={loginForm.email}
                   onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
                   className="input-field w-full" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-zen-navy mb-2">{tr('Phone')} (Optional)</label>
+                <input type="tel" value={loginForm.phone}
+                  onChange={(e) => setLoginForm({ ...loginForm, phone: e.target.value })}
+                  className="input-field w-full" placeholder="(916) 555-0123" />
+                <p className="text-xs text-zen-navy/50 mt-1">{tr('Staff can sign in with this phone number and password.')}</p>
               </div>
               <div>
                 <label className="block text-sm font-medium text-zen-navy mb-2">{tr('Password')} * (min 8 characters)</label>

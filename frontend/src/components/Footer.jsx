@@ -10,18 +10,18 @@ function Footer() {
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center gap-3 mb-4">
-              <img src="/images/logo.png?v=20260706" alt={`${STORE.name} ${STORE.city}`} className="h-12 w-12 object-contain" />
+              <img src="/images/logo.png?v=20260709b" alt={`${STORE.name} ${STORE.city}`} className="h-14 w-auto max-w-[160px] object-contain" />
               <h3 className="text-2xl font-display font-bold">{STORE.name}</h3>
             </div>
             <p className="text-white/70 mb-6 max-w-md">
-              {STORE.tagline}. Feel better fast with targeted 
-              massage therapy focused on real results: less pain, looser muscles, better mobility, 
-              and deep relaxation.
+              {STORE.name} is your neighborhood massage spa in Roseville — Swedish and deep tissue
+              sessions in a clean, private setting. Walk in stressed, walk out refreshed.
             </p>
             <p className="text-sm text-zen-teal mb-6">
               {`Serving ${STORE.city} since ${STORE.since}`}
             </p>
-            {/* Social Media Icons */}
+            {/* Social — add links when available */}
+            {STORE.facebook && (
             <div className="flex items-center gap-4">
               <a 
                 href={STORE.facebook} 
@@ -32,18 +32,8 @@ function Footer() {
               >
                 <FaFacebook className="w-6 h-6" />
               </a>
-              <a 
-                href="https://www.yelp.com/biz/james-massage-yuba-city" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-white/70 hover:text-[#D32323] transition-colors"
-                aria-label="Visit us on Yelp"
-              >
-                <svg className="w-6 h-6" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 2l2.4 7.2h7.6l-6 4.8 2.4 7.2L12 16.8l-6 4.8 2.4-7.2-6-4.8h7.6L12 2z"/>
-                </svg>
-              </a>
             </div>
+            )}
           </div>
           
           {/* Quick Links */}
@@ -71,7 +61,7 @@ function Footer() {
               </li>
               <li className="flex items-center space-x-3">
                 <FaClock className="text-zen-teal flex-shrink-0" />
-                <span className="text-white/70">Mon - Sun: 10am - 8pm</span>
+                <span className="text-white/70">Mon - Sun: 10am - 9pm</span>
               </li>
             </ul>
           </div>

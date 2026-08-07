@@ -5,7 +5,7 @@ from rest_framework.decorators import api_view, permission_classes, authenticati
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.authentication import SessionAuthentication
 from rest_framework.response import Response
-from django.contrib.auth import authenticate
+from .auth_utils import find_user_by_login, normalize_phone_e164
 from .models import User
 from .serializers import (
     UserSerializer, 
@@ -70,6 +70,12 @@ def manage_staff(request):
     user.therapist = therapist
     user.first_name = request.data.get('first_name', user.first_name or (therapist.name if therapist else ''))
     user.last_name = request.data.get('last_name', user.last_name or '')
+    phone_raw = request.data.get('phone', '').strip()
+    if phone_raw:
+        phone_e164 = normalize_phone_e164(phone_raw)
+        if not phone_e164:
+            return Response({'error': 'Invalid phone number'}, status=status.HTTP_400_BAD_REQUEST)
+        user.phone = phone_e164
     user.is_active = True
     user.save()
 
@@ -105,6 +111,15 @@ def manage_staff_detail(request, user_id):
         user.first_name = request.data['first_name']
     if 'last_name' in request.data:
         user.last_name = request.data['last_name']
+    if 'phone' in request.data:
+        phone_raw = request.data.get('phone', '').strip()
+        if phone_raw:
+            phone_e164 = normalize_phone_e164(phone_raw)
+            if not phone_e164:
+                return Response({'error': 'Invalid phone number'}, status=status.HTTP_400_BAD_REQUEST)
+            user.phone = phone_e164
+        else:
+            user.phone = None
     if 'is_active' in request.data:
         user.is_active = bool(request.data['is_active'])
     if 'therapist_id' in request.data and user.role == 'therapist':
@@ -152,52 +167,57 @@ def admin_login(request):
         return response
     
     try:
-        logger.info(f"Login attempt for email: {request.data.get('email', 'N/A')}")
-        
-        # Get data from request
-        email = request.data.get('email', '').strip()
+        identifier = (
+            request.data.get('identifier', '').strip()
+            or request.data.get('email', '').strip()
+            or request.data.get('phone', '').strip()
+        )
         password = request.data.get('password', '')
-        
-        if not email or not password:
+
+        logger.info(f"Login attempt for identifier: {identifier or 'N/A'}")
+
+        if not identifier or not password:
             return Response(
-                {'error': 'Email and password are required'}, 
+                {'error': 'Email or phone and password are required'},
                 status=status.HTTP_400_BAD_REQUEST
             )
-        
-        # Try to get the user by email
-        try:
-            user = User.objects.get(email=email)
-            logger.info(f"User found: {email}, is_active={user.is_active}, is_admin={user.is_admin}, is_superuser={user.is_superuser}")
-        except User.DoesNotExist:
-            logger.warning(f"User not found: {email}")
+
+        user = find_user_by_login(identifier)
+        if not user:
+            logger.warning(f"User not found: {identifier}")
             return Response(
-                {'error': 'Invalid credentials'}, 
+                {'error': 'Invalid credentials'},
                 status=status.HTTP_401_UNAUTHORIZED
             )
-        
+
+        logger.info(
+            f"User found: {user.email}, is_active={user.is_active}, "
+            f"is_admin={user.is_admin}, is_superuser={user.is_superuser}"
+        )
+
         # Check if user is active
         if not user.is_active:
-            logger.warning(f"Inactive user attempted login: {email}")
+            logger.warning(f"Inactive user attempted login: {user.email}")
             return Response(
-                {'error': 'Account is disabled'}, 
+                {'error': 'Account is disabled'},
                 status=status.HTTP_401_UNAUTHORIZED
             )
-        
+
         # Verify password - try manual check first (more reliable)
         if not user.check_password(password):
-            logger.warning(f"Invalid password for user: {email}")
+            logger.warning(f"Invalid password for user: {user.email}")
             return Response(
-                {'error': 'Invalid credentials'}, 
+                {'error': 'Invalid credentials'},
                 status=status.HTTP_401_UNAUTHORIZED
             )
-        
-        logger.info(f"Password verified for: {email}")
+
+        logger.info(f"Password verified for: {user.email}")
 
         # Only employee accounts (admin, therapist, marketer) may use staff login.
         # NOTE: this replaces an old auto-promotion block that made any
         # password-holding user an admin.
         if not user.is_employee:
-            logger.warning(f"Non-employee attempted staff login: {email}")
+            logger.warning(f"Non-employee attempted staff login: {user.email}")
             return Response(
                 {'error': 'This account does not have staff access'},
                 status=status.HTTP_403_FORBIDDEN
@@ -205,7 +225,7 @@ def admin_login(request):
 
         # Generate token
         token = generate_token(user)
-        logger.info(f"Login successful for: {email}")
+        logger.info(f"Login successful for: {user.email}")
         
         response_data = {
             'token': token,

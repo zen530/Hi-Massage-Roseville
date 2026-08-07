@@ -28,8 +28,8 @@ class SmsSettings(models.Model):
         help_text="TextBee registered device ID"
     )
     sender_phone = models.CharField(
-        max_length=20, blank=True,
-        help_text="Phone number of the SIM in the TextBee device (display only)"
+        max_length=20, blank=True, default='(916) 879-3032',
+        help_text="In-house phone number shown for SMS (TextBee SIM / business line)"
     )
     default_country_code = models.CharField(max_length=5, default='+1')
 

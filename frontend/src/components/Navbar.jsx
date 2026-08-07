@@ -18,15 +18,15 @@ function Navbar() {
   const isActive = (path) => location.pathname === path
   
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-zen-cream/95 backdrop-blur-md shadow-sm">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-zen-cream/95 backdrop-blur-md shadow-sm border-b border-zen-sand/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-3">
             <img 
-              src="/images/logo.png?v=20260706" 
+              src="/images/logo.png?v=20260709b" 
               alt={`${STORE.name} ${STORE.city}`} 
-              className="h-14 w-14 object-contain"
+              className="h-14 w-auto max-w-[180px] object-contain"
             />
             <div className="hidden sm:block">
               <h1 className="text-xl font-display font-bold text-zen-navy">{STORE.name}</h1>
@@ -52,7 +52,7 @@ function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <Link to="/booking" className="btn-primary py-3 px-6 text-sm">
+            <Link to="/booking" className="btn-accent py-3 px-6 text-sm">
               Book Session
             </Link>
           </div>
@@ -99,7 +99,7 @@ function Navbar() {
               <Link 
                 to="/booking" 
                 onClick={() => setIsOpen(false)}
-                className="btn-primary block text-center py-3"
+                className="btn-accent block text-center py-3"
               >
                 Book Session
               </Link>

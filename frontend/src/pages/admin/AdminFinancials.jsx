@@ -139,10 +139,10 @@ function AdminFinancials() {
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                   therapistId === String(t.id) ? 'text-white' : 'bg-white text-zen-navy hover:bg-zen-sand'
                 }`}
-                style={therapistId === String(t.id) ? { backgroundColor: t.color || '#4A9B9B' } : {}}
+                style={therapistId === String(t.id) ? { backgroundColor: t.color || '#00539C' } : {}}
               >
                 <span className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: therapistId === String(t.id) ? 'white' : (t.color || '#4A9B9B') }} />
+                  style={{ backgroundColor: therapistId === String(t.id) ? 'white' : (t.color || '#00539C') }} />
                 {t.name}
               </button>
             ))}
@@ -251,12 +251,12 @@ function AdminFinancials() {
                     return (
                       <div key={t.id ?? 'none'} className="flex items-center gap-3">
                         <span className="w-24 sm:w-32 text-sm font-medium text-zen-navy truncate flex items-center gap-2">
-                          <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: t.color || '#4A9B9B' }} />
+                          <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ backgroundColor: t.color || '#00539C' }} />
                           {t.name}
                         </span>
                         <div className="flex-1 h-6 bg-zen-sand/50 rounded-full overflow-hidden">
                           <div className="h-full rounded-full transition-all"
-                            style={{ width: `${(t.revenue / maxT) * 100}%`, backgroundColor: t.color || '#4A9B9B' }} />
+                            style={{ width: `${(t.revenue / maxT) * 100}%`, backgroundColor: t.color || '#00539C' }} />
                         </div>
                         <span className="w-28 text-right font-semibold text-zen-navy text-sm">{fmt(t.revenue)}</span>
                         <span className="w-12 text-right text-xs text-zen-navy/50">{t.count}</span>

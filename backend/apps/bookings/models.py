@@ -1,8 +1,20 @@
 """Models for the booking system."""
 import uuid
-from django.db import models
 from django.conf import settings
+from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+
+
+WEEKDAY_KEYS = [
+    'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
+]
+
+
+def default_weekly_schedule():
+    """Default: works every day during store hours."""
+    hours = settings.BUSINESS_CONFIG['opening_hours']['Monday']
+    day_hours = {'enabled': True, 'start': hours['open'], 'end': hours['close']}
+    return {day: dict(day_hours) for day in WEEKDAY_KEYS}
 
 
 class Therapist(models.Model):
@@ -24,6 +36,11 @@ class Therapist(models.Model):
     )
     is_active = models.BooleanField(default=True)
     display_order = models.PositiveIntegerField(default=0)
+    weekly_schedule = models.JSONField(
+        default=default_weekly_schedule,
+        blank=True,
+        help_text='Per-day working hours for online booking. Keys: monday–sunday, each {enabled, start, end}.',
+    )
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -88,16 +105,18 @@ class Service(models.Model):
     """Massage service offerings."""
     
     name = models.CharField(max_length=100)
+    category = models.CharField(max_length=100, blank=True, default='')
     description = models.TextField(blank=True)
     duration = models.PositiveIntegerField(help_text="Duration in minutes")
     price = models.DecimalField(max_digits=8, decimal_places=2)
+    sort_order = models.PositiveIntegerField(default=0)
     is_active = models.BooleanField(default=True)
     
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
     class Meta:
-        ordering = ['duration']
+        ordering = ['sort_order', 'duration']
     
     def __str__(self):
         return f"{self.name} - {self.duration}min (${self.price})"

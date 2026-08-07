@@ -61,9 +61,10 @@ function SidebarContent({ current, onNavigate }) {
 
 function StaffShell({ current, children }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const { lang } = useT()
 
   return (
-    <div className="pt-20 lg:pt-8 min-h-screen bg-zen-cream lg:pl-64">
+    <div className={`pt-20 lg:pt-8 min-h-screen bg-zen-cream lg:pl-64 staff-portal lang-${lang}`}>
       {/* Mobile hamburger */}
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

@@ -29,10 +29,10 @@ source deploy/deploy.env
 PEM="$DEPLOY_PEM"
 HOST="$DEPLOY_HOST"
 APP_DIR="$DEPLOY_APP_DIR"
+SSH="ssh -i $PEM -o StrictHostKeyChecking=no"
 # ---------------------------------------------------------------------------
 
 TARGET="${1:-all}"
-SSH="ssh -i $PEM"
 
 if [ "$TARGET" = "frontend" ] || [ "$TARGET" = "all" ]; then
   echo "==> Building frontend locally"

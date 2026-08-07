@@ -8,9 +8,11 @@ import { api } from '../../api/client'
 import { useAuthStore, rolePermissions } from '../../store/authStore'
 import StaffShell from '../../components/StaffShell'
 import SmsTab from './crm/SmsTab'
+import { useT } from '../../i18n'
 
 function AdminCRM() {
   const { isAuthenticated, user } = useAuthStore()
+  const { tr } = useT()
   const perms = rolePermissions(user)
   const [customers, setCustomers] = useState([])
   const [loading, setLoading] = useState(true)
@@ -252,7 +254,7 @@ function AdminCRM() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
           <div>
-            <h1 className="text-3xl font-display font-bold text-zen-navy">Customer CRM</h1>
+            <h1 className="text-3xl font-display font-bold text-zen-navy">{tr('Customer CRM')}</h1>
             <p className="text-zen-navy/60">Manage customers, bookkeeping & email campaigns</p>
           </div>
           

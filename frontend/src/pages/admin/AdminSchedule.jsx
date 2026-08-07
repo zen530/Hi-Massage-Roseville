@@ -9,12 +9,13 @@ import { useAuthStore, rolePermissions } from '../../store/authStore'
 import StaffShell from '../../components/StaffShell'
 import PaymentMethodPicker from '../../components/PaymentMethodPicker'
 import { useT } from '../../i18n'
-import { SERVICES } from '../../config/store'
+import { groupServicesByMenu } from '../../config/store'
 
 const TIME_SLOTS = [
   '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
   '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
-  '16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00'
+  '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
+  '19:00', '19:30', '20:00', '20:30'
 ]
 
 // Helper function to get current PST date
@@ -85,10 +86,17 @@ function AdminSchedule() {
   const [completingBooking, setCompletingBooking] = useState(null)
   const [paymentAmount, setPaymentAmount] = useState('')
   const [paymentMethod, setPaymentMethod] = useState('cash')
+  const [services, setServices] = useState([])
 
   useEffect(() => {
     fetchSchedule()
   }, [view, currentDate, therapistFilter])
+
+  useEffect(() => {
+    api.getServices()
+      .then((r) => setServices(r.data || []))
+      .catch(() => {})
+  }, [])
 
   const fetchSchedule = async () => {
     setLoading(true)
@@ -148,7 +156,7 @@ function AdminSchedule() {
     setModifyForm({
       date: booking.date,
       start_time: booking.start_time?.substring(0, 5) || '',
-      service_id: booking.service?.id || 1,
+      service_id: booking.service?.id || services[0]?.id || '',
       customer_name: booking.customer_name || '',
       customer_phone: booking.customer_phone || '',
       therapist_id: booking.therapist?.id || ''
@@ -296,11 +304,11 @@ function AdminSchedule() {
                 className={`flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-all ${
                   therapistFilter === String(t.id) ? 'text-white' : 'bg-white text-zen-navy hover:bg-zen-sand'
                 }`}
-                style={therapistFilter === String(t.id) ? { backgroundColor: t.color || '#4A9B9B' } : {}}
+                style={therapistFilter === String(t.id) ? { backgroundColor: t.color || '#00539C' } : {}}
               >
                 <span
                   className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: therapistFilter === String(t.id) ? 'white' : (t.color || '#4A9B9B') }}
+                  style={{ backgroundColor: therapistFilter === String(t.id) ? 'white' : (t.color || '#00539C') }}
                 />
                 {t.name}{!t.is_active ? ` (${tr('Inactive')})` : ''}
               </button>
@@ -428,11 +436,16 @@ function AdminSchedule() {
                   onChange={(e) => setModifyForm({...modifyForm, service_id: parseInt(e.target.value)})}
                   className="input-field w-full"
                 >
-                  {SERVICES.map(service => (
-                    <option key={service.id} value={service.id}>
-                      {service.name} ({service.duration}min) - ${service.price}
-                    </option>
-                  ))}
+                  {groupServicesByMenu(services).flatMap((section) =>
+                    section.groups.flatMap((group) =>
+                      group.items.map((service) => (
+                        <option key={service.id} value={service.id}>
+                          {section.title !== group.category ? `${group.category} · ` : ''}
+                          {service.name} ({service.duration}min) - ${Number(service.price).toFixed(Number(service.price) % 1 === 0 ? 0 : 2)}
+                        </option>
+                      ))
+                    )
+                  )}
                 </select>
               </div>
               
@@ -512,7 +525,7 @@ function AdminSchedule() {
                   value={modifyForm.customer_phone}
                   onChange={(e) => setModifyForm({...modifyForm, customer_phone: e.target.value})}
                   className="input-field w-full"
-                  placeholder="(530) 555-1234"
+                  placeholder="(916) 879-3032"
                 />
               </div>
               
@@ -637,7 +650,7 @@ function DayView({ data, onCancel, onModify, onComplete, onViewRecord, canManage
     return (
       <div className="card text-center py-8 sm:py-12">
         <p className="text-lg sm:text-xl text-zen-navy/60">Closed on {data.day_name}</p>
-        <p className="text-sm text-zen-navy/40 mt-2">Business hours: Mon-Sun, 10AM-8PM</p>
+        <p className="text-sm text-zen-navy/40 mt-2">Business hours: Mon-Sun, 10AM-9PM</p>
       </div>
     )
   }
@@ -715,7 +728,7 @@ function DayView({ data, onCancel, onModify, onComplete, onViewRecord, canManage
                       <p className="flex items-center gap-2">
                         <span
                           className="w-3 h-3 rounded-full flex-shrink-0"
-                          style={{ backgroundColor: item.booking.therapist.color || '#4A9B9B' }}
+                          style={{ backgroundColor: item.booking.therapist.color || '#00539C' }}
                         />
                         <span className="truncate">
                           {tr('Therapist')}: {item.booking.therapist.name}

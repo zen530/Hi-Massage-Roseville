@@ -6,6 +6,7 @@ Access:
 """
 import logging
 
+from django.conf import settings as dj_settings
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -21,12 +22,16 @@ from .textbee import TextBeeClient, TextBeeError
 logger = logging.getLogger(__name__)
 
 
+def _default_sender_phone():
+    return dj_settings.BUSINESS_CONFIG.get('phone', '(916) 879-3032')
+
+
 def _settings_payload(config):
     if not config:
         return {
             'configured': False, 'label': 'Primary',
             'base_url': 'https://api.textbee.dev/api/v1',
-            'api_key_preview': '', 'device_id': '', 'sender_phone': '',
+            'api_key_preview': '', 'device_id': '', 'sender_phone': _default_sender_phone(),
             'default_country_code': '+1', 'send_booking_sms': True,
             'notify_therapist': True, 'batch_size': 10,
             'batch_delay_seconds': 8, 'daily_campaign_limit': 200,
@@ -38,7 +43,7 @@ def _settings_payload(config):
         # never echo the full key back to the browser
         'api_key_preview': f"••••{config.api_key[-4:]}" if config.api_key else '',
         'device_id': config.device_id,
-        'sender_phone': config.sender_phone,
+        'sender_phone': config.sender_phone or _default_sender_phone(),
         'default_country_code': config.default_country_code,
         'send_booking_sms': config.send_booking_sms,
         'notify_therapist': config.notify_therapist,
@@ -63,7 +68,7 @@ def sms_settings(request):
 
     data = request.data
     if config is None:
-        config = SmsSettings()
+        config = SmsSettings(sender_phone=_default_sender_phone(), label='Hi Massage')
 
     for field in ('label', 'base_url', 'device_id', 'sender_phone', 'default_country_code'):
         if field in data:

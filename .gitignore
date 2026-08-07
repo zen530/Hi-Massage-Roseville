@@ -185,3 +185,6 @@ data
 *.pyc
 *.pyx
 deploy/deploy.env
+deploy/CREDENTIALS.local.md
+deploy/hi-massage.pem
+deploy/hi-massage.production.env

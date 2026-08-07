@@ -8,10 +8,12 @@ import toast from 'react-hot-toast'
 import { api } from '../../api/client'
 import { useAuthStore, rolePermissions } from '../../store/authStore'
 import AdminNav from '../../components/AdminNav'
+import { useT } from '../../i18n'
 
 function AdminBlockedSlots() {
   const navigate = useNavigate()
   const { isAuthenticated, user, logout } = useAuthStore()
+  const { tr } = useT()
   const perms = rolePermissions(user)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [blockedSlots, setBlockedSlots] = useState([])
@@ -54,7 +56,7 @@ function AdminBlockedSlots() {
         date: formData.date,
         end_date: formData.is_date_range ? formData.end_date : null,
         start_time: isFullDay ? '10:00' : formData.start_time,
-        end_time: isFullDay ? '20:00' : formData.end_time,
+        end_time: isFullDay ? '21:00' : formData.end_time,
         reason: formData.reason || '',
         is_full_day: isFullDay,
         is_date_range: formData.is_date_range || false,
@@ -103,7 +105,7 @@ function AdminBlockedSlots() {
   }
   
   return (
-    <div className="min-h-screen bg-zen-cream">
+    <div className="min-h-screen bg-zen-cream staff-portal">
       {/* Mobile Menu Button */}
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -197,15 +199,15 @@ function AdminBlockedSlots() {
         <div className="max-w-4xl">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-display font-bold text-zen-navy">Blocked Slots</h1>
-              <p className="text-sm sm:text-base text-zen-navy/60">Block time slots to prevent bookings</p>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold text-zen-navy">{tr('Blocked Slots')}</h1>
+              <p className="text-sm sm:text-base text-zen-navy/60">{tr('Block time when the spa is unavailable')}</p>
             </div>
             <button
               onClick={() => setShowForm(true)}
               className="btn-primary flex items-center gap-2 text-sm sm:text-base px-4 py-2"
             >
               <FaPlus />
-              Block Time
+              {tr('Add Blocked Slot')}
             </button>
           </div>
           

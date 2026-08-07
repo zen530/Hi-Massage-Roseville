@@ -13,101 +13,211 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', system-ui, sans-serif;
-  background-color: #F8F6F3;
-  color: #1E3A5F;
+  font-family: 'DM Sans', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  background-color: #fdf8ef;
+  color: #0c4a6e;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Playfair Display', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', Georgia, serif;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #F8F6F3;
+  background: #fdf8ef;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #9DB5A0;
+  background: #1387c0;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #7A9A7E;
+  background: #0e6a96;
 }
 
-/* Selection color */
+/* Staff portal: Playfair Display has no Chinese — use Noto Sans SC for headings */
+html.lang-zh .staff-portal .font-display,
+html.lang-zh .staff-portal h1,
+html.lang-zh .staff-portal h2,
+html.lang-zh .staff-portal h3,
+html.lang-zh .staff-portal h4,
+html.lang-zh .staff-portal h5,
+html.lang-zh .staff-portal h6 {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'DM Sans', sans-serif;
+}
+
+html.lang-zh .staff-portal aside,
+html.lang-zh .staff-portal aside .font-display {
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'DM Sans', sans-serif;
+}
+
 ::selection {
-  background-color: #9DB5A0;
-  color: #1E3A5F;
+  background-color: #faedd1;
+  color: #0c4a6e;
 }
 
 @layer components {
   .btn-primary {
     @apply px-8 py-4 bg-zen-teal text-white font-semibold rounded-full 
            hover:bg-zen-teal-dark transition-all duration-300 
-           shadow-lg hover:shadow-xl hover:-translate-y-0.5;
+           shadow-md hover:shadow-lg hover:-translate-y-0.5;
+  }
+
+  .btn-accent {
+    @apply px-8 py-4 bg-zen-red text-white font-semibold rounded-full 
+           hover:bg-zen-red-dark transition-all duration-300 
+           shadow-md hover:shadow-lg hover:-translate-y-0.5;
   }
   
   .btn-secondary {
-    @apply px-8 py-4 bg-white text-zen-navy font-semibold rounded-full 
-           border-2 border-zen-navy hover:bg-zen-navy hover:text-white 
-           transition-all duration-300;
+    @apply px-8 py-4 bg-white/80 text-zen-teal font-semibold rounded-full 
+           border-2 border-zen-teal hover:bg-zen-teal hover:text-white 
+           transition-all duration-300 backdrop-blur-sm;
   }
   
   .card {
-    @apply bg-white rounded-2xl shadow-lg p-8 transition-all duration-300 
-           hover:shadow-xl;
+    @apply bg-white rounded-2xl shadow-md p-8 transition-all duration-300 
+           hover:shadow-lg border border-zen-sand/70;
   }
   
   .input-field {
     @apply w-full px-4 py-3 rounded-xl border-2 border-zen-sand 
-           focus:border-zen-teal focus:outline-none transition-colors;
+           focus:border-zen-teal focus:outline-none transition-colors bg-white;
   }
   
   .section-title {
-    @apply text-4xl md:text-5xl font-display font-semibold text-zen-navy mb-4;
+    @apply text-4xl md:text-5xl font-display font-semibold text-zen-navy;
   }
   
   .section-subtitle {
     @apply text-lg text-zen-navy/70 max-w-2xl mx-auto;
   }
-}
 
-/* Gradient backgrounds */
-.gradient-sage {
-  background: linear-gradient(135deg, #9DB5A0 0%, #C5D5C7 100%);
+  .badge-accent {
+    @apply px-3 py-1 bg-zen-red text-white text-xs font-bold uppercase tracking-wide rounded-full;
+  }
+
+  .section-eyebrow {
+    @apply inline-block px-4 py-1.5 rounded-full text-zen-teal 
+           font-semibold text-sm tracking-wide;
+    background-color: rgba(19, 135, 192, 0.12);
+  }
+
+  .section-hero {
+    @apply relative overflow-hidden;
+    background: linear-gradient(165deg, #fdf8ef 0%, #faedd1 40%, #f5f0e8 100%);
+  }
+
+  .section-warm {
+    background: #faedd1;
+  }
+
+  .section-cool {
+    background: linear-gradient(180deg, #fdf8ef 0%, #f0f7fb 100%);
+  }
+
+  .icon-circle {
+    @apply w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 text-white;
+    background: linear-gradient(135deg, #1387c0 0%, #0e6a96 100%);
+  }
+
+  .icon-circle-sm {
+    @apply w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 text-white font-bold;
+    background: linear-gradient(135deg, #1387c0 0%, #0e6a96 100%);
+  }
+
+  .feature-card {
+    @apply flex items-start gap-4 p-5 bg-white/90 rounded-xl border border-zen-sand/60 shadow-sm backdrop-blur-sm;
+  }
+
+  .hero-highlights {
+    @apply space-y-3 pt-2;
+  }
+
+  .hero-highlights li {
+    @apply flex items-center gap-3 text-base text-zen-navy/85;
+  }
+
+  .hero-bullet {
+    @apply w-2 h-2 rounded-full flex-shrink-0;
+    background: #f4520d;
+    box-shadow: 0 0 0 3px rgba(244, 82, 13, 0.15);
+  }
+
+  .info-card {
+    @apply p-6 bg-white/95 rounded-2xl border border-zen-sand/60 shadow-sm backdrop-blur-sm;
+  }
+
+  .gallery-img {
+    @apply rounded-2xl shadow-md w-full h-64 object-cover 
+           ring-2 ring-transparent hover:ring-zen-teal/25 
+           transition-all duration-300 hover:shadow-lg;
+  }
+
+  /* ── Service menu (informational, not card-buttons) ── */
+  .service-menu {
+    @apply rounded-2xl overflow-hidden border border-zen-sand/70;
+    background: rgba(255, 255, 255, 0.55);
+  }
+
+  .service-menu-row {
+    @apply px-6 sm:px-8 py-6 sm:py-7;
+    border-top: 1px solid rgba(229, 220, 200, 0.7);
+  }
+
+  .service-menu-row-first {
+    border-top: none;
+  }
+
+  .price-row {
+    @apply flex items-baseline gap-2 text-sm sm:text-base;
+  }
+
+  .price-label {
+    @apply text-zen-navy/80 shrink-0;
+  }
+
+  .price-dots {
+    @apply flex-1 min-w-[1rem] self-end mb-1.5;
+    border-bottom: 1px dotted rgba(12, 74, 110, 0.2);
+  }
+
+  .price-amount {
+    @apply font-bold text-zen-teal shrink-0 tabular-nums;
+  }
+
+  .service-book-link {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-zen-red 
+           hover:text-zen-red-dark transition-colors whitespace-nowrap;
+  }
+
+  .booking-cta-banner {
+    @apply relative overflow-hidden rounded-2xl px-6 sm:px-10 py-10 sm:py-12 text-center;
+    background: linear-gradient(135deg, #083549 0%, #1387c0 55%, #0e6a96 100%);
+    box-shadow: 0 12px 40px rgba(19, 135, 192, 0.25);
+  }
+
+  .booking-cta-banner::before {
+    content: '';
+    @apply absolute inset-0 pointer-events-none;
+    background: radial-gradient(circle at 80% 20%, rgba(244, 82, 13, 0.15) 0%, transparent 50%);
+  }
 }
 
 .gradient-teal {
-  background: linear-gradient(135deg, #4A9B9B 0%, #6BBABA 100%);
+  background: linear-gradient(135deg, #1387c0 0%, #0e6a96 100%);
+}
+
+.gradient-sage {
+  background: linear-gradient(135deg, #f4520d 0%, #d9480b 100%);
 }
 
 .gradient-navy {
-  background: linear-gradient(135deg, #1E3A5F 0%, #2E5A8F 100%);
+  background: linear-gradient(135deg, #083549 0%, #1387c0 100%);
 }
-
-/* Wave decoration */
-.wave-decoration {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  overflow: hidden;
-  line-height: 0;
-}
-
-.wave-decoration svg {
-  position: relative;
-  display: block;
-  width: calc(100% + 1.3px);
-  height: 100px;
-}
-
-

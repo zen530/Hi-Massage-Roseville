@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { format, addDays, startOfWeek, isSameDay } from 'date-fns'
@@ -6,7 +6,7 @@ import { FaClock, FaChevronLeft, FaChevronRight, FaCheck } from 'react-icons/fa'
 import toast from 'react-hot-toast'
 import { api } from '../api/client'
 import { useBookingStore } from '../store/bookingStore'
-import { SERVICES } from '../config/store'
+import { groupServicesByMenu, STORE } from '../config/store'
 
 // Helper function to get current PST date
 const getPSTDate = () => {
@@ -32,6 +32,15 @@ const isPastPST = (date) => {
   return dateStart < todayStart
 }
 
+const formatPrice = (price) => {
+  const value = Number(price)
+  return Number.isFinite(value) ? value.toFixed(value % 1 === 0 ? 0 : 2) : price
+}
+
+const isCoupleService = (service) => service.category === 'Couple Massage'
+const isAddOn = (service) => service.category === 'Add On'
+const isSkinCare = (service) => service.category === 'Skin Care'
+
 function Booking() {
   const navigate = useNavigate()
   const { setService, setDate, setTime, setTherapist, setBookingReference } = useBookingStore()
@@ -46,6 +55,9 @@ function Booking() {
   const [selectedSlot, setSelectedSlot] = useState(null)
   const [selectedTherapist, setSelectedTherapist] = useState(null)
   const [loading, setLoading] = useState(false)
+  const [servicesLoading, setServicesLoading] = useState(true)
+  const [services, setServices] = useState([])
+  const serviceSections = useMemo(() => groupServicesByMenu(services), [services])
   const [customerInfo, setCustomerInfo] = useState({
     first_name: '',
     last_name: '',
@@ -55,7 +67,14 @@ function Booking() {
   
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(currentWeekStart, i))
   
-  // Business hours - Open 7 days a week (Mon-Sun, 10am-8pm PST)
+  useEffect(() => {
+    api.getServices()
+      .then((response) => setServices(response.data || []))
+      .catch(() => toast.error('Could not load services. Please refresh the page.'))
+      .finally(() => setServicesLoading(false))
+  }, [])
+
+  // Business hours - Open 7 days a week (Mon-Sun, 10am-9pm PST)
   const isOpenDay = (date) => {
     return true // All 7 days are open
   }
@@ -198,46 +217,119 @@ function Booking() {
                 <h1 className="text-4xl font-display font-bold text-zen-navy mb-4">
                   Choose Your Session
                 </h1>
-                <p className="text-zen-navy/70">
-                  Select the massage duration that fits your needs
+                <p className="text-zen-navy/70 max-w-2xl mx-auto">
+                  Browse massage, couples, add-ons, and skin care — then pick the duration that fits your visit.
                 </p>
               </div>
-              
-              <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-                {SERVICES.map((service) => (
-                  <motion.button
-                    key={service.id}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    onClick={() => handleServiceSelect(service)}
-                    className={`card text-left relative ${
-                      service.popular ? 'border-2 border-zen-teal' : ''
-                    }`}
-                  >
-                    {service.popular && (
-                      <span className="absolute top-4 right-4 px-3 py-1 bg-zen-teal text-white text-xs font-semibold rounded-full">
-                        POPULAR
-                      </span>
-                    )}
-                    <div className="flex items-center gap-3 mb-4">
-                      <div className="w-14 h-14 rounded-xl gradient-teal flex items-center justify-center">
-                        <span className="text-white text-xl font-bold">{service.duration}</span>
+
+              {servicesLoading ? (
+                <div className="flex justify-center py-16">
+                  <div className="w-10 h-10 border-4 border-zen-teal border-t-transparent rounded-full animate-spin" />
+                </div>
+              ) : serviceSections.length === 0 ? (
+                <p className="text-center text-zen-navy/60 py-12">
+                  Services are unavailable right now. Please call {STORE.phone} to book.
+                </p>
+              ) : (
+                <div className="space-y-10 max-w-4xl mx-auto">
+                  {serviceSections.map((section) => (
+                    <section key={section.title} className="card !p-6 sm:!p-8">
+                      <div className="mb-6 pb-4 border-b border-zen-sand/80">
+                        <h2 className="text-2xl font-display font-semibold text-zen-navy">
+                          {section.title}
+                        </h2>
+                        <p className="text-sm text-zen-navy/60 mt-1">{section.subtitle}</p>
                       </div>
-                      <div>
-                        <span className="text-sm text-zen-navy/60">min</span>
+
+                      <div className="space-y-6">
+                        {section.groups.map((group) => (
+                          <div key={group.category}>
+                            {section.categories.length > 1 && (
+                              <h3 className="text-sm font-semibold uppercase tracking-wide text-zen-teal mb-3">
+                                {group.category}
+                              </h3>
+                            )}
+
+                            {isAddOn(group.items[0]) ? (
+                              <div className="grid sm:grid-cols-3 gap-3">
+                                {group.items.map((service) => (
+                                  <motion.button
+                                    key={service.id}
+                                    type="button"
+                                    whileHover={{ scale: 1.02 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    onClick={() => handleServiceSelect(service)}
+                                    className="rounded-xl border border-zen-sand bg-white px-4 py-4 text-left hover:border-zen-teal/40 hover:shadow-md transition-all"
+                                  >
+                                    <p className="font-semibold text-zen-navy">{service.name}</p>
+                                    <p className="text-2xl font-bold text-zen-teal mt-2">
+                                      ${formatPrice(service.price)}
+                                    </p>
+                                  </motion.button>
+                                ))}
+                              </div>
+                            ) : isSkinCare(group.items[0]) ? (
+                              <div className="space-y-3">
+                                {group.items.map((service) => (
+                                  <motion.button
+                                    key={service.id}
+                                    type="button"
+                                    whileHover={{ scale: 1.01 }}
+                                    whileTap={{ scale: 0.99 }}
+                                    onClick={() => handleServiceSelect(service)}
+                                    className="w-full rounded-xl border border-zen-sand bg-white px-5 py-4 text-left hover:border-zen-teal/40 hover:shadow-md transition-all flex items-center justify-between gap-4"
+                                  >
+                                    <div>
+                                      <p className="font-semibold text-zen-navy">{service.name}</p>
+                                      <p className="text-sm text-zen-navy/55 mt-1">
+                                        {service.duration} minutes
+                                      </p>
+                                    </div>
+                                    <span className="text-2xl font-bold text-zen-teal shrink-0">
+                                      ${formatPrice(service.price)}
+                                    </span>
+                                  </motion.button>
+                                ))}
+                              </div>
+                            ) : (
+                              <div className="grid sm:grid-cols-3 gap-3">
+                                {group.items.map((service) => (
+                                  <motion.button
+                                    key={service.id}
+                                    type="button"
+                                    whileHover={{ scale: 1.02 }}
+                                    whileTap={{ scale: 0.98 }}
+                                    onClick={() => handleServiceSelect(service)}
+                                    className="rounded-xl border border-zen-sand bg-white p-4 text-left hover:border-zen-teal/40 hover:shadow-md transition-all relative"
+                                  >
+                                    {isCoupleService(service) && (
+                                      <span className="absolute top-3 right-3 text-[10px] font-semibold uppercase tracking-wide px-2 py-1 rounded-full bg-zen-peach/20 text-zen-navy">
+                                        for 2
+                                      </span>
+                                    )}
+                                    <div className="w-12 h-12 rounded-xl gradient-teal flex items-center justify-center mb-3">
+                                      <span className="text-white text-lg font-bold">{service.duration}</span>
+                                    </div>
+                                    <p className="text-xs text-zen-navy/55 uppercase tracking-wide">minutes</p>
+                                    <p className="text-2xl font-bold text-zen-teal mt-2">
+                                      ${formatPrice(service.price)}
+                                    </p>
+                                    {!isCoupleService(service) && service.description && (
+                                      <p className="text-xs text-zen-navy/50 mt-2 line-clamp-2">
+                                        {service.description}
+                                      </p>
+                                    )}
+                                  </motion.button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ))}
                       </div>
-                    </div>
-                    <h3 className="text-xl font-display font-semibold text-zen-navy mb-2">
-                      {service.name}
-                    </h3>
-                    <p className="text-zen-navy/60 mb-4">{service.description}</p>
-                    <div className="flex items-baseline gap-1">
-                      <span className="text-3xl font-bold text-zen-teal">${service.price}</span>
-                      <span className="text-zen-navy/50">/ session</span>
-                    </div>
-                  </motion.button>
-                ))}
-              </div>
+                    </section>
+                  ))}
+                </div>
+              )}
             </motion.div>
           )}
           
@@ -254,7 +346,11 @@ function Booking() {
                   Select Date & Time
                 </h1>
                 <p className="text-zen-navy/70">
-                  {selectedService?.name} - ${selectedService?.price}
+                  {selectedService?.category && selectedService.category !== selectedService?.name
+                    ? `${selectedService.category} · `
+                    : ''}
+                  {selectedService?.duration} min — ${formatPrice(selectedService?.price)}
+                  {isCoupleService(selectedService) ? ' for 2' : ''}
                 </p>
               </div>
               
@@ -331,7 +427,7 @@ function Booking() {
                             <div className="flex items-center gap-3 mb-3">
                               <div
                                 className="w-11 h-11 rounded-full flex items-center justify-center text-white font-semibold"
-                                style={{ backgroundColor: therapist.color || '#4A9B9B' }}
+                                style={{ backgroundColor: therapist.color || '#00539C' }}
                               >
                                 {therapist.photo_url ? (
                                   <img
@@ -427,7 +523,12 @@ function Booking() {
                   Your Information
                 </h1>
                 <p className="text-zen-navy/70">
-                  {selectedService?.name} on {selectedDate && format(selectedDate, 'MMMM d')} at {selectedSlot?.display}
+                  {selectedService?.name}
+                  {selectedService?.duration ? ` · ${selectedService.duration} min` : ''}
+                  {' on '}
+                  {selectedDate && format(selectedDate, 'MMMM d')}
+                  {' at '}
+                  {selectedSlot?.display}
                   {selectedTherapist ? ` with ${selectedTherapist.name}` : ''}
                 </p>
               </div>
@@ -486,7 +587,7 @@ function Booking() {
                       value={customerInfo.phone}
                       onChange={(e) => setCustomerInfo({...customerInfo, phone: e.target.value})}
                       className="input-field"
-                      placeholder="(530) 555-0123"
+                      placeholder="(916) 879-3032"
                     />
                     <p className="text-xs text-zen-navy/50 mt-1">For appointment confirmation</p>
                   </div>
@@ -518,7 +619,10 @@ function Booking() {
                     )}
                     <div className="flex justify-between pt-3 border-t border-zen-sage/30">
                       <span className="font-semibold text-zen-navy">Total</span>
-                      <span className="font-bold text-zen-teal text-xl">${selectedService?.price}</span>
+                      <span className="font-bold text-zen-teal text-xl">
+                        ${formatPrice(selectedService?.price)}
+                        {isCoupleService(selectedService) ? ' for 2' : ''}
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -534,7 +638,7 @@ function Booking() {
                   <button
                     type="submit"
                     disabled={loading}
-                    className="btn-primary py-3 px-8 flex items-center gap-2"
+                    className="btn-accent py-3 px-8 flex items-center gap-2"
                   >
                     {loading ? (
                       <>

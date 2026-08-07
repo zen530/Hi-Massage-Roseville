@@ -30,13 +30,19 @@ client.interceptors.response.use(
   }
 )
 
+const unwrapList = (data) => (Array.isArray(data) ? data : data?.results || [])
+
 // API functions
 export const api = {
   // Business info
   getBusinessInfo: () => client.get('/business-info/'),
   
   // Services
-  getServices: () => client.get('/bookings/services/'),
+  getServices: () =>
+    client.get('/bookings/services/').then((response) => ({
+      ...response,
+      data: unwrapList(response.data),
+    })),
   
   // Therapists (public)
   getTherapists: () => client.get('/bookings/therapists/'),
@@ -57,8 +63,11 @@ export const api = {
     client.post(`/bookings/preferences/${reference}/`, data),
   
   // Auth
-  adminLogin: (email, password) => 
-    client.post('/users/login/', { email, password }),
+  // Auth — email or phone + password
+  adminLogin: (identifier, password) =>
+    client.post('/users/login/', { identifier, password }),
+  userLogin: (identifier, password) =>
+    client.post('/users/login/', { identifier, password }),
   getCurrentUser: () => client.get('/users/me/'),
   
   // Admin - Bookings
@@ -67,6 +76,7 @@ export const api = {
   updateBookingStatus: (id, action) => 
     client.post(`/bookings/admin/bookings/${id}/${action}/`),
   updateBooking: (id, data) => client.patch(`/bookings/admin/bookings/${id}/`, data),
+  deleteBooking: (id) => client.delete(`/bookings/admin/bookings/${id}/`),
   getBlockedSlots: () => client.get('/bookings/admin/blocked-slots/'),
   createBlockedSlot: (data) => client.post('/bookings/admin/blocked-slots/', data),
   deleteBlockedSlot: (id) => client.delete(`/bookings/admin/blocked-slots/${id}/`),

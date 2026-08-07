@@ -21,7 +21,7 @@ export const useAuthStore = create(
       }),
     }),
     {
-      name: 'zen-massage-auth',
+      name: 'hi-massage-auth',
     }
   )
 )

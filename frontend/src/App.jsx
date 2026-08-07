@@ -16,21 +16,23 @@ import AdminCRM from './pages/admin/AdminCRM'
 import AdminTherapists from './pages/admin/AdminTherapists'
 import AdminFinancials from './pages/admin/AdminFinancials'
 import AdminRecords from './pages/admin/AdminRecords'
+import { LangDocument } from './i18n'
 
 function App() {
   return (
     <>
+      <LangDocument />
       <Toaster 
         position="top-right"
         toastOptions={{
           style: {
-            background: '#1E3A5F',
+            background: '#003D75',
             color: '#fff',
             borderRadius: '12px',
           },
           success: {
             iconTheme: {
-              primary: '#4A9B9B',
+              primary: '#00539C',
               secondary: '#fff',
             },
           },

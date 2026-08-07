@@ -6,10 +6,12 @@ import { FaCalendarAlt, FaClock, FaUsers, FaBan, FaSignOutAlt, FaEnvelope, FaCal
 import { api } from '../../api/client'
 import { useAuthStore, rolePermissions } from '../../store/authStore'
 import AdminNav from '../../components/AdminNav'
+import { useT } from '../../i18n'
 
 function AdminDashboard() {
   const navigate = useNavigate()
   const { user, isAuthenticated, logout } = useAuthStore()
+  const { tr } = useT()
   const perms = rolePermissions(user)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [stats, setStats] = useState({
@@ -60,7 +62,7 @@ function AdminDashboard() {
   }
   
   return (
-    <div className="min-h-screen bg-zen-cream">
+    <div className="min-h-screen bg-zen-cream staff-portal">
       {/* Mobile Menu Button */}
       <button
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -96,7 +98,7 @@ function AdminDashboard() {
                   </div>
                   <div>
                     <h1 className="font-display font-bold">{STORE.name}</h1>
-                    <p className="text-xs text-white/60">Admin Panel</p>
+                    <p className="text-xs text-white/60">{tr('Admin Panel')}</p>
                   </div>
                 </Link>
               </div>
@@ -121,7 +123,7 @@ function AdminDashboard() {
                   className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm"
                 >
                   <FaSignOutAlt />
-                  Sign Out
+                  {tr('Sign Out')}
                 </button>
               </div>
             </motion.aside>
@@ -140,7 +142,7 @@ function AdminDashboard() {
             </div>
             <div>
               <h1 className="font-display font-bold">{STORE.name}</h1>
-              <p className="text-xs text-white/60">Admin Panel</p>
+              <p className="text-xs text-white/60">{tr('Admin Panel')}</p>
             </div>
           </Link>
         </div>
@@ -162,7 +164,7 @@ function AdminDashboard() {
             className="flex items-center gap-2 text-white/60 hover:text-white transition-colors text-sm"
           >
             <FaSignOutAlt />
-            Sign Out
+            {tr('Sign Out')}
           </button>
         </div>
       </aside>
@@ -172,21 +174,21 @@ function AdminDashboard() {
         <div className="max-w-6xl">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-8 gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-display font-bold text-zen-navy">Dashboard</h1>
-              <p className="text-sm sm:text-base text-zen-navy/60">Welcome back, {user?.first_name || 'Admin'}</p>
+              <h1 className="text-2xl sm:text-3xl font-display font-bold text-zen-navy">{tr('Dashboard')}</h1>
+              <p className="text-sm sm:text-base text-zen-navy/60">{tr('Welcome back')}, {user?.first_name || 'Admin'}</p>
             </div>
             <Link to="/admin/bookings" className="btn-primary text-sm sm:text-base px-4 py-2">
-              View All Bookings
+              {tr('View All Bookings')}
             </Link>
           </div>
           
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
             {[
-              { label: "Today's Bookings", value: stats.today_bookings, icon: FaCalendarAlt, color: 'teal' },
-              { label: 'Pending', value: stats.pending_bookings, icon: FaClock, color: 'yellow' },
-              { label: 'This Week', value: stats.this_week_bookings, icon: FaCalendarAlt, color: 'sage' },
-              { label: 'Upcoming', value: stats.upcoming_bookings, icon: FaUsers, color: 'navy' },
+              { label: tr("Today's Bookings"), value: stats.today_bookings, icon: FaCalendarAlt, color: 'teal' },
+              { label: tr('Pending'), value: stats.pending_bookings, icon: FaClock, color: 'yellow' },
+              { label: tr('This Week'), value: stats.this_week_bookings, icon: FaCalendarAlt, color: 'sage' },
+              { label: tr('Upcoming'), value: stats.upcoming_bookings, icon: FaUsers, color: 'navy' },
             ].map((stat, index) => (
               <motion.div
                 key={stat.label}
@@ -214,9 +216,9 @@ function AdminDashboard() {
           {/* Recent Bookings */}
           <div className="card">
             <div className="flex items-center justify-between mb-4 sm:mb-6">
-              <h2 className="text-lg sm:text-xl font-display font-semibold text-zen-navy">Recent Bookings</h2>
+              <h2 className="text-lg sm:text-xl font-display font-semibold text-zen-navy">{tr('Recent Bookings')}</h2>
               <Link to="/admin/bookings" className="text-zen-teal hover:underline text-xs sm:text-sm">
-                View All →
+                {tr('View All')} →
               </Link>
             </div>
             

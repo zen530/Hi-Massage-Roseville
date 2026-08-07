@@ -187,31 +187,31 @@ function Questionnaire() {
                   <div className="text-center">
                     <svg viewBox="0 0 100 200" className="w-24 h-48 mx-auto">
                       {/* Front body silhouette */}
-                      <ellipse cx="50" cy="20" rx="15" ry="18" fill={preferences.focus_head ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="42" y="38" width="16" height="12" fill={preferences.focus_neck ? '#4A9B9B' : '#9DB5A0'} />
-                      <ellipse cx="50" cy="70" rx="25" ry="30" fill={preferences.focus_shoulders || preferences.focus_back ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="15" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="73" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="35" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="51" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#4A9B9B' : '#9DB5A0'} />
-                      <ellipse cx="42" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#4A9B9B' : '#9DB5A0'} />
-                      <ellipse cx="58" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#4A9B9B' : '#9DB5A0'} />
+                      <ellipse cx="50" cy="20" rx="15" ry="18" fill={preferences.focus_head ? '#00539C' : '#F5D4C4'} />
+                      <rect x="42" y="38" width="16" height="12" fill={preferences.focus_neck ? '#00539C' : '#F5D4C4'} />
+                      <ellipse cx="50" cy="70" rx="25" ry="30" fill={preferences.focus_shoulders || preferences.focus_back ? '#00539C' : '#F5D4C4'} />
+                      <rect x="15" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#00539C' : '#F5D4C4'} />
+                      <rect x="73" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#00539C' : '#F5D4C4'} />
+                      <rect x="35" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#00539C' : '#F5D4C4'} />
+                      <rect x="51" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#00539C' : '#F5D4C4'} />
+                      <ellipse cx="42" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#00539C' : '#F5D4C4'} />
+                      <ellipse cx="58" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#00539C' : '#F5D4C4'} />
                     </svg>
                     <p className="text-sm text-zen-navy/60 mt-2">Front</p>
                   </div>
                   <div className="text-center">
                     <svg viewBox="0 0 100 200" className="w-24 h-48 mx-auto">
                       {/* Back body silhouette */}
-                      <ellipse cx="50" cy="20" rx="15" ry="18" fill={preferences.focus_head ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="42" y="38" width="16" height="12" fill={preferences.focus_neck ? '#4A9B9B' : '#9DB5A0'} />
-                      <ellipse cx="50" cy="70" rx="25" ry="30" fill={preferences.focus_back ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="15" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="73" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#4A9B9B' : '#9DB5A0'} />
-                      <ellipse cx="50" cy="95" rx="18" ry="10" fill={preferences.focus_gluteal ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="35" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#4A9B9B' : '#9DB5A0'} />
-                      <rect x="51" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#4A9B9B' : '#9DB5A0'} />
-                      <ellipse cx="42" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#4A9B9B' : '#9DB5A0'} />
-                      <ellipse cx="58" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#4A9B9B' : '#9DB5A0'} />
+                      <ellipse cx="50" cy="20" rx="15" ry="18" fill={preferences.focus_head ? '#00539C' : '#F5D4C4'} />
+                      <rect x="42" y="38" width="16" height="12" fill={preferences.focus_neck ? '#00539C' : '#F5D4C4'} />
+                      <ellipse cx="50" cy="70" rx="25" ry="30" fill={preferences.focus_back ? '#00539C' : '#F5D4C4'} />
+                      <rect x="15" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#00539C' : '#F5D4C4'} />
+                      <rect x="73" y="55" width="12" height="50" rx="6" fill={preferences.focus_arms_hands ? '#00539C' : '#F5D4C4'} />
+                      <ellipse cx="50" cy="95" rx="18" ry="10" fill={preferences.focus_gluteal ? '#00539C' : '#F5D4C4'} />
+                      <rect x="35" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#00539C' : '#F5D4C4'} />
+                      <rect x="51" y="100" width="14" height="60" rx="5" fill={preferences.focus_legs ? '#00539C' : '#F5D4C4'} />
+                      <ellipse cx="42" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#00539C' : '#F5D4C4'} />
+                      <ellipse cx="58" cy="170" rx="8" ry="6" fill={preferences.focus_feet ? '#00539C' : '#F5D4C4'} />
                     </svg>
                     <p className="text-sm text-zen-navy/60 mt-2">Back</p>
                   </div>

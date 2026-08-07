@@ -24,21 +24,33 @@ class UserSerializer(serializers.ModelSerializer):
 
 class UserRegistrationSerializer(serializers.ModelSerializer):
     """Serializer for user registration."""
-    
+
     password = serializers.CharField(write_only=True, min_length=8)
-    
+    phone = serializers.CharField(required=False, allow_blank=True)
+
     class Meta:
         model = User
         fields = ['email', 'password', 'phone', 'first_name', 'last_name']
-    
+
+    def validate_phone(self, value):
+        if not value:
+            return value
+        from .auth_utils import normalize_phone_e164
+        phone_e164 = normalize_phone_e164(value)
+        if not phone_e164:
+            raise serializers.ValidationError('Invalid phone number')
+        return phone_e164
+
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
 
 
 class AdminLoginSerializer(serializers.Serializer):
-    """Serializer for admin login."""
-    
-    email = serializers.EmailField()
+    """Serializer for staff login (email or phone + password)."""
+
+    identifier = serializers.CharField(required=False, allow_blank=True)
+    email = serializers.CharField(required=False, allow_blank=True)
+    phone = serializers.CharField(required=False, allow_blank=True)
     password = serializers.CharField()
 
 
